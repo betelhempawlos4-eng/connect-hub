@@ -1,0 +1,69 @@
+﻿{% extends "core/base.html" %}
+
+{% block title %}Saved Posts | ConnectHub{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <h1>Saved Posts</h1>
+    <p>Keep interesting posts here so you can find them later.</p>
+</div>
+
+{% for bookmark in bookmarks %}
+    <article class="post-card">
+        <div class="post-header">
+            <div class="post-author-avatar">
+                {{ bookmark.post.author.username|first|upper }}
+            </div>
+
+            <div class="post-author-info">
+                <strong>
+                    <a href="{% url 'profile' bookmark.post.author.username %}">
+                        {{ bookmark.post.author.username }}
+                    </a>
+                </strong>
+                <small>{{ bookmark.post.created_at|date:"M d, Y · H:i" }}</small>
+            </div>
+        </div>
+
+        {% if bookmark.post.content %}
+            <div class="post-content">
+                {{ bookmark.post.content|linebreaksbr }}
+            </div>
+        {% endif %}
+
+        {% if bookmark.post.image %}
+            <img
+                src="{{ bookmark.post.image.url }}"
+                alt="Post image"
+                class="post-image"
+            >
+        {% endif %}
+
+        <div class="post-stats">
+            {{ bookmark.post.likes.count }} likes
+            · {{ bookmark.post.comments.count }} comments
+        </div>
+
+        <div class="post-actions">
+            <form method="POST" action="{% url 'toggle_bookmark' bookmark.post.id %}">
+                {% csrf_token %}
+                <button type="submit" class="post-action">
+                    <i class="fa-solid fa-bookmark"></i>
+                    Remove from saved
+                </button>
+            </form>
+
+            <a href="{% url 'profile' bookmark.post.author.username %}" class="post-action">
+                View Profile
+            </a>
+        </div>
+    </article>
+{% empty %}
+    <div class="empty-state">
+        <i class="fa-regular fa-bookmark"></i>
+        <h3>No saved posts yet</h3>
+        <p>When you save a post, it will appear here.</p>
+        <a href="{% url 'home' %}">Explore your feed</a>
+    </div>
+{% endfor %}
+{% endblock %}

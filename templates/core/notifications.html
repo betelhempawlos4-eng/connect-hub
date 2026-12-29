@@ -1,0 +1,41 @@
+﻿{% extends 'core/base.html' %}
+{% block title %}Notifications | ConnectHub{% endblock %}
+{% block page_heading %}Notifications{% endblock %}
+{% block content %}
+<div class="feed-layout">
+    <div class="page-card">
+        <h2 class="notification-heading">Your activity</h2>
+        <p class="muted">Stay updated on what's happening in your community.</p>
+
+        {% for item in notifications %}
+        <div class="notification-item">
+            <div class="notification-avatar">{{ item.actor.username|first|upper }}</div>
+            <div class="notification-text">
+                <p>
+                    <strong>{{ item.actor.username }}</strong>
+                    {% if item.notification_type == "like" %}
+                        liked your post.
+                    {% elif item.notification_type == "comment" %}
+                        commented on your post.
+                    {% elif item.notification_type == "follow" %}
+                        started following you.
+                    {% else %}
+                        interacted with you.
+                    {% endif %}
+                </p>
+                <small>{{ item.created_at|timesince }} ago</small>
+            </div>
+            {% if item.post %}
+            <a href="{% url 'home' %}" class="notification-link">View</a>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="empty-feed">
+            <div class="empty-icon"><i class="fa-regular fa-bell"></i></div>
+            <h3>You're all caught up!</h3>
+            <p>New likes, comments, and followers will appear here.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

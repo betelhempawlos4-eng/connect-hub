@@ -1,0 +1,42 @@
+﻿{% extends "core/base.html" %}
+
+{% block title %}Edit Profile | ConnectHub{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <h1>Edit your profile</h1>
+    <p>Update your information and how people see you.</p>
+</div>
+
+<div class="auth-card">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <label>First name</label>
+        <input type="text" name="first_name" value="{{ request.user.first_name }}">
+
+        <label>Last name</label>
+        <input type="text" name="last_name" value="{{ request.user.last_name }}">
+
+        <label>Headline</label>
+        <input type="text" name="headline" value="{{ user_profile.headline }}" maxlength="150" placeholder="What do you do?">
+
+        <label>About me</label>
+        <textarea name="bio" rows="5" placeholder="Tell people about yourself">{{ user_profile.bio }}</textarea>
+
+        <label>Location</label>
+        <input type="text" name="location" value="{{ user_profile.location }}">
+
+        <label>Website</label>
+        <input type="url" name="website" value="{{ user_profile.website }}">
+
+        <label>Profile photo</label>
+        <input type="file" name="avatar" accept="image/*">
+
+        <label>Cover photo</label>
+        <input type="file" name="cover_image" accept="image/*">
+
+        <button type="submit" class="auth-submit">Save Changes</button>
+    </form>
+</div>
+{% endblock %}

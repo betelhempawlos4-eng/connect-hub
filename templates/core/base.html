@@ -1,0 +1,360 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#f7f8fc">
+    <meta name="description" content="ConnectHub — discover people, share ideas and build meaningful connections.">
+
+    <title>{% block title %}ConnectHub | Connect Beyond Limits{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <!-- LEFT NAVIGATION -->
+    <aside class="sidebar">
+
+        <a href="{% url 'home' %}" class="brand">
+            <span class="brand-icon">
+                <i class="fa-solid fa-link"></i>
+            </span>
+            <span>Connect<span class="brand-accent">Hub</span></span>
+        </a>
+
+        <div class="sidebar-intro">
+            <span>YOUR COMMUNITY</span>
+            <p>Connect. Share. Grow.</p>
+        </div>
+
+        {% if user.is_authenticated %}
+        <a href="{% url 'profile' user.username %}" class="sidebar-profile">
+            <div class="avatar">
+                {{ user.username|first|upper }}
+            </div>
+            <div class="sidebar-user-info">
+                <strong>{{ user.username }}</strong>
+                <small>Community member</small>
+            </div>
+            <i class="fa-solid fa-chevron-right profile-arrow"></i>
+        </a>
+        {% endif %}
+
+        <span class="nav-heading">WORKSPACE</span>
+
+        <nav class="main-nav">
+
+            <a href="{% url 'home' %}"
+               class="nav-link {% if request.path == '/' %}active{% endif %}">
+                <i class="fa-solid fa-house"></i>
+                <span>Home Feed</span>
+            </a>
+
+            <a href="{% url 'discover' %}"
+               class="nav-link {% if '/discover/' in request.path %}active{% endif %}">
+                <i class="fa-solid fa-compass"></i>
+                <span>Explore People</span>
+            </a>
+
+            {% if user.is_authenticated %}
+
+            <a href="{% url 'notifications' %}"
+               class="nav-link {% if '/notifications/' in request.path %}active{% endif %}">
+                <i class="fa-regular fa-bell"></i>
+                <span>Notifications</span>
+            </a>
+
+            <a href="{% url 'profile' user.username %}"
+               class="nav-link {% if request.path == '/profile/'|add:user.username|add:'/' %}active{% endif %}">
+                <i class="fa-regular fa-user"></i>
+                <span>My Profile</span>
+            </a>
+
+            {% endif %}
+
+        </nav>
+
+        <div class="sidebar-divider"></div>
+
+        <span class="nav-heading">DISCOVER</span>
+
+        <nav class="main-nav">
+            <a href="{% url 'discover' %}" class="nav-link">
+                <i class="fa-solid fa-users"></i>
+                <span>Find People</span>
+            </a>
+
+            <a href="{% url 'discover' %}" class="nav-link">
+                <i class="fa-solid fa-earth-africa"></i>
+                <span>Community</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            {% if user.is_authenticated %}
+
+            <div class="sidebar-help">
+                <div class="help-icon">
+                    <i class="fa-solid fa-lightbulb"></i>
+                </div>
+                <strong>Stay connected!</strong>
+                <p>Discover new people and share your ideas.</p>
+                <a href="{% url 'discover' %}">
+                    Explore now <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button class="nav-link logout-link" type="submit">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    <span>Log out</span>
+                </button>
+            </form>
+
+            {% else %}
+
+            <a href="{% url 'login' %}" class="nav-link">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                <span>Log in</span>
+            </a>
+
+            <a href="{% url 'register' %}" class="nav-link">
+                <i class="fa-solid fa-user-plus"></i>
+                <span>Create account</span>
+            </a>
+
+            {% endif %}
+
+            <div class="sidebar-footer">
+                <span>© 2026 ConnectHub</span>
+                <span>Made for meaningful connections.</span>
+            </div>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div class="topbar-heading">
+                <span class="eyebrow">
+                    <i class="fa-solid fa-circle"></i>
+                    YOUR SOCIAL SPACE
+                </span>
+
+                <h2>{% block page_heading %}Home Feed{% endblock %}</h2>
+            </div>
+
+            <div class="topbar-actions">
+
+                <a href="{% url 'discover' %}" class="top-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <span>Discover people</span>
+                </a>
+
+                {% if user.is_authenticated %}
+
+                <a href="{% url 'notifications' %}"
+                   class="icon-button"
+                   aria-label="Notifications"
+                   title="Notifications">
+                    <i class="fa-regular fa-bell"></i>
+                </a>
+
+                <a href="{% url 'profile' user.username %}" class="top-avatar">
+                    {{ user.username|first|upper }}
+                </a>
+
+                {% else %}
+
+                <a href="{% url 'login' %}" class="btn btn-outline">
+                    Log in
+                </a>
+
+                <a href="{% url 'register' %}" class="btn btn-primary">
+                    Join ConnectHub
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </header>
+
+
+        <!-- NOTIFICATION MESSAGES -->
+        {% if messages %}
+        <div class="messages">
+
+            {% for message in messages %}
+            <div class="message {{ message.tags }}">
+                <i class="fa-solid fa-circle-info"></i>
+                {{ message }}
+            </div>
+            {% endfor %}
+
+        </div>
+        {% endif %}
+
+
+        <!-- PAGE CONTENT -->
+        <section class="page-content">
+            {% block content %}{% endblock %}
+        </section>
+
+    </main>
+
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="right-sidebar">
+
+        {% block right_sidebar %}
+
+        <div class="right-card welcome-card">
+
+            <span class="welcome-icon">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </span>
+
+            <span class="card-eyebrow">WELCOME TO CONNECTHUB</span>
+
+            <h3>Your world, connected.</h3>
+
+            <p>
+                Discover inspiring people, exchange ideas,
+                and build meaningful connections.
+            </p>
+
+            {% if user.is_authenticated %}
+
+            <a href="{% url 'discover' %}" class="btn btn-primary full-btn">
+                Discover people
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+            {% else %}
+
+            <a href="{% url 'register' %}" class="btn btn-primary full-btn">
+                Get started
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="right-card community-card">
+
+            <div class="right-card-heading">
+                <span class="community-icon">
+                    <i class="fa-solid fa-users"></i>
+                </span>
+                <h3>Our Community</h3>
+            </div>
+
+            <p>
+                Every connection starts with a conversation.
+                Share your thoughts and discover new perspectives.
+            </p>
+
+            <a href="{% url 'discover' %}" class="text-link">
+                Explore the community
+                <i class="fa-solid fa-arrow-right"></i>
+            </a>
+
+        </div>
+
+
+        <div class="right-card values-card">
+
+            <h3>What ConnectHub is about</h3>
+
+            <div class="value-item">
+                <span><i class="fa-solid fa-handshake"></i></span>
+                <div>
+                    <strong>Connect</strong>
+                    <small>Meet new people.</small>
+                </div>
+            </div>
+
+            <div class="value-item">
+                <span><i class="fa-solid fa-comments"></i></span>
+                <div>
+                    <strong>Share</strong>
+                    <small>Exchange ideas.</small>
+                </div>
+            </div>
+
+            <div class="value-item">
+                <span><i class="fa-solid fa-seedling"></i></span>
+                <div>
+                    <strong>Grow</strong>
+                    <small>Build together.</small>
+                </div>
+            </div>
+
+        </div>
+
+
+        <div class="right-footer">
+            <span>ConnectHub © 2026</span>
+            <span>Connect beyond limits.</span>
+        </div>
+
+        {% endblock %}
+
+    </aside>
+
+</div>
+
+
+<!-- MOBILE BOTTOM NAVIGATION -->
+{% if user.is_authenticated %}
+<nav class="mobile-nav">
+
+    <a href="{% url 'home' %}" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+        <small>Home</small>
+    </a>
+
+    <a href="{% url 'discover' %}" aria-label="Explore">
+        <i class="fa-solid fa-compass"></i>
+        <small>Explore</small>
+    </a>
+
+    <a href="{% url 'notifications' %}" aria-label="Notifications">
+        <i class="fa-regular fa-bell"></i>
+        <small>Alerts</small>
+    </a>
+
+    <a href="{% url 'profile' user.username %}" aria-label="Profile">
+        <i class="fa-regular fa-user"></i>
+        <small>Profile</small>
+    </a>
+
+</nav>
+{% endif %}
+
+
+<script src="{% static 'js/main.js' %}"></script>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

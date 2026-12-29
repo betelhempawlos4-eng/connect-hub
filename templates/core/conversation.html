@@ -1,0 +1,54 @@
+﻿{% extends "core/base.html" %}
+
+{% block title %}Chat with {{ other_user.username }} | ConnectHub{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <h1>
+        <a href="{% url 'profile' other_user.username %}">
+            {{ other_user.username }}
+        </a>
+    </h1>
+    <p>Your private conversation</p>
+</div>
+
+<div class="post-card conversation-card">
+    <div class="conversation-messages">
+        {% for message in conversation_messages %}
+            <div class="chat-message {% if message.sender == request.user %}sent{% else %}received{% endif %}">
+                <div class="chat-message-author">
+                    {{ message.sender.username }}
+                </div>
+
+                <div class="chat-message-content">
+                    {{ message.content|linebreaksbr }}
+                </div>
+
+                <small>{{ message.created_at|date:"M d, Y · H:i" }}</small>
+            </div>
+        {% empty %}
+            <div class="empty-state">
+                <i class="fa-regular fa-comments"></i>
+                <h3>Start a conversation</h3>
+                <p>Send your first message below.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <form method="POST" class="conversation-form">
+        {% csrf_token %}
+        <textarea
+            name="content"
+            rows="3"
+            maxlength="5000"
+            placeholder="Write your message..."
+            required
+        ></textarea>
+
+        <button type="submit" class="auth-submit">
+            <i class="fa-solid fa-paper-plane"></i>
+            Send Message
+        </button>
+    </form>
+</div>
+{% endblock %}

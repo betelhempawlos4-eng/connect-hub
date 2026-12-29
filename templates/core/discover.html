@@ -1,0 +1,32 @@
+﻿{% extends 'core/base.html' %}
+{% block title %}Discover | ConnectHub{% endblock %}
+{% block page_heading %}Discover People{% endblock %}
+{% block content %}
+<div class="feed-layout">
+    <div class="page-card discover-header">
+        <h1>Find your community.</h1>
+        <p class="muted">Discover people and make new connections.</p>
+        <form method="GET" class="search-form">
+            <input type="search" name="q" value="{{ query }}" placeholder="Search by username or name...">
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-search"></i> Search</button>
+        </form>
+    </div>
+
+    <div class="people-grid">
+        {% for person in users %}
+        <div class="person-card">
+            <div class="person-avatar">{{ person.username|first|upper }}</div>
+            <h3>{{ person.username }}</h3>
+            <p class="muted">{{ person.followers_count }} followers</p>
+            <a href="{% url 'profile' person.username %}" class="btn btn-outline full-btn">View profile</a>
+            <form method="POST" action="{% url 'toggle_follow' person.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary full-btn">Follow</button>
+            </form>
+        </div>
+        {% empty %}
+        <div class="empty-feed"><h3>No people found</h3><p>Try another search term.</p></div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

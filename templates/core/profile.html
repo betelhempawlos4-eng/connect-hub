@@ -1,0 +1,49 @@
+﻿{% extends 'core/base.html' %}
+{% block title %}{{ profile_user.username }} | ConnectHub{% endblock %}
+{% block page_heading %}User Profile{% endblock %}
+{% block content %}
+<div class="feed-layout">
+    <div class="profile-cover"></div>
+    <div class="page-card profile-card">
+        <div class="profile-avatar">{{ profile_user.username|first|upper }}</div>
+        <h1>{{ profile_user.username }}</h1>
+        {% if profile_user.first_name or profile_user.last_name %}
+        <p class="muted">{{ profile_user.first_name }} {{ profile_user.last_name }}</p>
+        {% endif %}
+        <p class="profile-bio">{{ profile_user.profile.bio|default:"This community member hasn't added a bio yet." }}</p>
+
+        <div class="profile-stats">
+            <div><strong>{{ posts.count }}</strong><span>Posts</span></div>
+            <div><strong>{{ followers_count }}</strong><span>Followers</span></div>
+            <div><strong>{{ following_count }}</strong><span>Following</span></div>
+        </div>
+
+        {% if profile_user != user %}
+        <form method="POST" action="{% url 'toggle_follow' profile_user.id %}">
+            {% csrf_token %}
+            <button class="btn {% if is_following %}btn-outline{% else %}btn-primary{% endif %} full-btn" type="submit">
+                {% if is_following %}Unfollow{% else %}Follow{% endif %}
+            </button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="section-title feed-title"><h3>Posts by {{ profile_user.username }}</h3></div>
+    {% for post in posts %}
+    <article class="post-card">
+        <div class="post-header">
+            <div class="post-author-avatar">{{ profile_user.username|first|upper }}</div>
+            <div class="post-author-info">
+                <strong>{{ profile_user.username }}</strong>
+                <small>{{ post.created_at|timesince }} ago</small>
+            </div>
+        </div>
+        {% if post.content %}<p class="post-content">{{ post.content|linebreaksbr }}</p>{% endif %}
+        {% if post.image %}<img class="post-image" src="{{ post.image.url }}" alt="Post image">{% endif %}
+        <div class="post-stats"><span>{{ post.likes.count }} likes</span><span>{{ post.comments.count }} comments</span></div>
+    </article>
+    {% empty %}
+    <div class="empty-feed"><h3>No posts yet</h3><p>When this member shares something, it will appear here.</p></div>
+    {% endfor %}
+</div>
+{% endblock %}

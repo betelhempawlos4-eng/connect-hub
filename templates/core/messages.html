@@ -1,0 +1,37 @@
+﻿{% extends "core/base.html" %}
+
+{% block title %}Messages | ConnectHub{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <h1>Messages</h1>
+    <p>Connect and communicate with your community.</p>
+</div>
+
+<div class="post-card">
+    {% for partner in partners %}
+        <a href="{% url 'conversation' partner.username %}"
+           class="message-contact">
+            <div class="post-header">
+                <div class="post-author-avatar">
+                    {{ partner.username|first|upper }}
+                </div>
+
+                <div class="post-author-info">
+                    <strong>{{ partner.username }}</strong>
+                    <small>Open conversation</small>
+                </div>
+
+                <i class="fa-solid fa-chevron-right"></i>
+            </div>
+        </a>
+    {% empty %}
+        <div class="empty-state">
+            <i class="fa-regular fa-comments"></i>
+            <h3>No conversations yet</h3>
+            <p>Visit someone's profile to start connecting.</p>
+            <a href="{% url 'discover' %}">Discover people</a>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
